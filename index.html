@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Media pembelajaran interaktif Context-Sensitive Grammar (Type 1), Production Rules, dan Linear Bounded Automaton." />
+  <title>CSG Lab — Context-Sensitive Grammar</title>
+  <style>
+    :root{
+      --bg:#f4f7fb;--paper:#fff;--ink:#17243b;--muted:#63728a;--line:#e3eaf3;
+      --navy:#101d32;--navy2:#172944;--blue:#2878bd;--blue2:#3b91d0;
+      --teal:#119b91;--green:#12805c;--green-bg:#e9f8f1;--red:#c34d58;--red-bg:#fff0f1;
+      --amber:#a96c12;--amber-bg:#fff6e4;--shadow:0 14px 38px rgba(22,43,75,.08);--radius:20px;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth;scroll-padding-top:88px}
+    body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+    a{color:inherit;text-decoration:none}
+    button{font:inherit;cursor:pointer}
+    .topbar{min-height:70px;height:auto;position:sticky;top:0;z-index:50;background:rgba(16,29,50,.96);backdrop-filter:blur(14px);color:#fff;border-bottom:1px solid rgba(255,255,255,.08)}
+    .navwrap{max-width:1160px;min-height:70px;margin:auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:800;letter-spacing:.2px;white-space:nowrap;flex-shrink:0}
+    .student-id{min-width:0;display:flex;flex-direction:column;gap:2px;line-height:1.25;margin-right:auto;padding-left:8px}
+    .student-id strong{font-size:14px;font-weight:850;color:#f7faff;letter-spacing:.05px}
+    .student-id span{font-size:14px;font-weight:850;color:#75aaff;letter-spacing:.35px}
+    .brandmark{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#53c6c0,#3889d2);display:grid;place-items:center;color:#10233a;font-weight:900}
+    .brand small{display:block;font-size:10px;line-height:1.1;color:#a9bbd2;letter-spacing:1.3px;font-weight:700}
+    .navlinks{display:flex;align-items:center;gap:5px}
+    .navlinks a{font-size:13px;color:#c3d0e2;padding:9px 11px;border-radius:10px;transition:.2s}
+    .navlinks a:hover{background:rgba(255,255,255,.1);color:#fff}
+    .menu-btn{display:none;background:transparent;border:1px solid rgba(255,255,255,.2);color:white;border-radius:10px;padding:7px 11px}
+    .hero{background:radial-gradient(circle at 80% 18%,rgba(54,150,190,.25),transparent 27%),linear-gradient(120deg,#101d32 0%,#152b49 60%,#17475d 100%);color:#fff;overflow:hidden;position:relative}
+    .hero:after{content:"";position:absolute;width:480px;height:480px;border:1px solid rgba(255,255,255,.08);border-radius:50%;right:-130px;top:-190px;box-shadow:0 0 0 40px rgba(255,255,255,.018),0 0 0 90px rgba(255,255,255,.014)}
+    .hero-inner{max-width:1160px;margin:auto;padding:78px 24px 74px;display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center;position:relative;z-index:1}
+    .eyebrow{font-size:11px;text-transform:uppercase;letter-spacing:2px;font-weight:800;color:#80d7ce;display:flex;align-items:center;gap:9px}
+    .eyebrow:before{content:"";width:24px;height:2px;background:#57c7bc;display:inline-block}
+    h1{font-size:clamp(38px,5vw,58px);line-height:1.08;letter-spacing:-2px;margin:18px 0 20px;max-width:680px}
+    .hero p{color:#c3d0e2;max-width:630px;font-size:16px;margin:0 0 26px}
+    .hero-actions{display:flex;gap:12px;flex-wrap:wrap}
+    .btn{border:0;border-radius:12px;padding:11px 17px;font-weight:750;font-size:14px;transition:transform .18s,box-shadow .18s,background .18s;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+    .btn:hover{transform:translateY(-2px)}
+    .btn-primary{background:#65d2c4;color:#10273b;box-shadow:0 8px 20px rgba(55,190,177,.22)}
+    .btn-ghost{background:rgba(255,255,255,.09);color:#fff;border:1px solid rgba(255,255,255,.17)}
+    .hero-note{margin-top:25px;color:#95a9c3;font-size:12px}
+    .hero-visual{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:24px;padding:22px;box-shadow:0 25px 70px rgba(0,0,0,.18);backdrop-filter:blur(8px)}
+    .visual-top{display:flex;justify-content:space-between;align-items:center;color:#c4d3e7;font-size:12px;margin-bottom:18px}
+    .dots{display:flex;gap:5px}.dots i{width:7px;height:7px;border-radius:50%;background:#83a0bd}
+    .rule-display{background:#0c192a;border:1px solid rgba(255,255,255,.1);padding:19px;border-radius:15px;text-align:center}
+    .rule-display .small{font-size:11px;color:#85a0bd;text-transform:uppercase;letter-spacing:1.4px}
+    .rule-display .formula{font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:clamp(23px,3vw,34px);font-weight:800;letter-spacing:3px;margin:8px 0;color:#fff}
+    .formula .context{color:#68b7ed}.formula .changed{color:#ffd27d}.formula .result{color:#65d2c4}
+    .rule-caption{font-size:12px;color:#aabbd0}
+    .mini-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+    .mini-step{background:rgba(255,255,255,.07);border-radius:11px;padding:10px;text-align:center;color:#c4d3e7;font-size:11px}
+    .mini-step b{display:block;color:#fff;font-family:ui-monospace,monospace;font-size:16px;margin-bottom:3px}
+    main{max-width:1160px;margin:auto;padding:0 24px 76px}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:-25px;position:relative;z-index:2}
+    .stat{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:15px;padding:17px 19px;display:flex;align-items:center;gap:13px}
+    .stat-icon{height:40px;width:40px;border-radius:12px;background:#edf5fc;color:#2878bd;display:grid;place-items:center;font-weight:900;font-size:18px}
+    .stat b{display:block;font-size:17px;line-height:1.2}.stat span{font-size:12px;color:var(--muted)}
+    section{padding-top:76px}
+    .section-head{max-width:720px;margin-bottom:27px}
+    .section-kicker{font-size:11px;letter-spacing:1.8px;text-transform:uppercase;color:#218c91;font-weight:850}
+    h2{font-size:clamp(27px,3.3vw,37px);line-height:1.2;letter-spacing:-.9px;margin:8px 0 11px}
+    .section-head p{color:var(--muted);margin:0}
+    .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+    .card{background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+    .card h3{margin:9px 0 7px;font-size:17px}.card p{color:var(--muted);font-size:14px;margin:0}
+    .iconbox{width:42px;height:42px;border-radius:13px;background:#edf5fc;color:#2878bd;display:grid;place-items:center;font-weight:900;font-size:18px}
+    .callout{margin-top:18px;padding:17px 19px;border-radius:14px;background:#eaf4fb;border:1px solid #d6e8f6;color:#315778;font-size:14px}
+    .callout strong{color:#1b4b70}
+    .hierarchy{display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px}
+    .type-card{border-radius:16px;padding:18px;color:white;min-height:153px;position:relative;overflow:hidden}
+    .type-card .type{font-size:11px;letter-spacing:1.2px;font-weight:850;opacity:.82}.type-card h3{font-size:18px;margin:7px 0}.type-card p{font-size:13px;color:rgba(255,255,255,.85);margin:0}.type-card .machine{margin-top:13px;font-size:11px;font-weight:800;background:rgba(0,0,0,.13);padding:5px 9px;display:inline-block;border-radius:20px}
+    .type-3{background:linear-gradient(135deg,#438eaa,#347b91)}.type-2{background:linear-gradient(135deg,#347fa5,#276b94)}.type-1{background:linear-gradient(135deg,#2678b9,#235f9a);outline:3px solid #6bd1c4;outline-offset:-3px}
+    .type-0{background:linear-gradient(135deg,#314f83,#263d69)}
+    .comparison{overflow:hidden;border-radius:16px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow);margin-top:18px}
+    table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);font-size:13px}th{background:#f2f6fb;color:#50617a;font-size:11px;text-transform:uppercase;letter-spacing:.7px}tr:last-child td{border-bottom:0}td:first-child{font-weight:800;white-space:nowrap}
+    .grammar-wrap{display:grid;grid-template-columns:.75fr 1.25fr;gap:18px;align-items:start}
+    .grammar-tabs{display:flex;flex-direction:column;gap:10px}
+    .grammar-tab{width:100%;text-align:left;background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;gap:12px;align-items:flex-start;color:var(--ink);transition:.2s}
+    .grammar-tab:hover{border-color:#a8cfe8;transform:translateY(-1px)}.grammar-tab.active{border-color:#2682b9;box-shadow:0 0 0 3px #dceef9;background:#f8fcff}
+    .tab-mark{width:33px;height:33px;border-radius:10px;background:#eaf5fb;color:#2678ae;display:grid;place-items:center;font-weight:900;flex-shrink:0}
+    .grammar-tab strong{display:block;font-size:14px}.grammar-tab small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+    .simulator{background:#fff;border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);overflow:hidden}
+    .sim-head{padding:20px 22px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+    .sim-head h3{margin:0;font-size:18px}.status{font-size:11px;font-weight:850;padding:6px 10px;border-radius:20px;background:var(--green-bg);color:var(--green)}.status.bad{background:var(--red-bg);color:var(--red)}
+    .sim-body{padding:22px}
+    .problem-desc{font-size:13px;color:var(--muted);margin:0 0 16px}
+    .grammar-meta{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:18px}
+    .chip{font-size:11px;border-radius:8px;background:#f1f5f9;color:#53647c;padding:6px 9px;font-family:ui-monospace,monospace}
+    .production-list{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0 19px}
+    .production{background:#f7f9fc;border:1px solid #e7edf4;border-radius:11px;padding:11px 13px;font-family:ui-monospace,monospace;font-size:14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+    .production small{font-family:inherit;font-size:10px;color:var(--muted)}
+    .derive-panel{background:#101d32;border-radius:16px;padding:19px;color:#fff;margin-top:12px}
+    .derive-top{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#aebed1;font-size:11px;text-transform:uppercase;letter-spacing:1px}
+    .derive-string{min-height:74px;display:flex;align-items:center;justify-content:center;text-align:center;font-family:ui-monospace,monospace;letter-spacing:2px;font-size:clamp(22px,4vw,33px);font-weight:850;overflow-wrap:anywhere;padding:13px 4px}
+    .derive-string .hot{color:#ffd17a}.derive-string .terminal{color:#6ed4c4}
+    .derive-explain{background:rgba(255,255,255,.07);padding:11px 13px;border-radius:10px;color:#c0cede;font-size:12px;min-height:47px}
+    .sim-controls{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.sim-controls .btn{font-size:12px;padding:9px 12px}
+    .btn-dark{background:#243b5c;color:#fff}.btn-light{background:#eef3f8;color:#394d66}.btn-outline{background:#fff;color:#344a63;border:1px solid #d6e0eb}
+    .step-dots{display:flex;gap:6px;margin-top:14px}.step-dots span{width:7px;height:7px;border-radius:50%;background:#4a617f}.step-dots span.active{background:#65d2c4;width:22px;border-radius:8px}
+    .rule-check{margin-top:17px;border:1px solid var(--line);border-radius:13px;overflow:hidden}.rule-check-title{font-size:12px;font-weight:850;padding:11px 13px;background:#f5f8fb}.rule-row{display:grid;grid-template-columns:1fr 60px 60px 100px;gap:8px;padding:10px 13px;border-top:1px solid var(--line);align-items:center;font-size:12px}.rule-row span:first-child{font-family:ui-monospace,monospace;font-weight:700}.rule-row em{font-style:normal;color:var(--muted);font-size:11px}.rule-result{font-size:10px;font-weight:850;padding:4px 7px;border-radius:7px;text-align:center;background:var(--green-bg);color:var(--green)}.rule-result.fail{background:var(--red-bg);color:var(--red)}
+    .lba-layout{display:grid;grid-template-columns:1.12fr .88fr;gap:18px}
+    .tape-card{background:linear-gradient(145deg,#13243c,#1a3551);padding:22px;border-radius:19px;color:white;box-shadow:var(--shadow)}
+    .tape-title{display:flex;justify-content:space-between;align-items:center;color:#b8c8dc;font-size:12px;margin-bottom:18px}
+    .tape{display:grid;grid-template-columns:24px repeat(4,minmax(38px,1fr)) 24px;gap:5px;align-items:center}
+    .boundary{color:#8da9c5;text-align:center;font-size:12px}.cell{height:58px;border-radius:9px;background:#233e5e;border:1px solid #42617f;display:grid;place-items:center;font-family:ui-monospace,monospace;font-size:22px;font-weight:850;position:relative;transition:.25s}.cell.head{border:2px solid #6ad5c7;background:#235c68;box-shadow:0 0 0 4px rgba(106,213,199,.13)}.cell.head:after{content:"HEAD";position:absolute;top:-20px;left:50%;transform:translateX(-50%);font:800 8px ui-sans-serif;letter-spacing:1px;color:#73dfd0}
+    .tape-caption{font-size:11px;color:#91a9c3;margin-top:18px;text-align:center}.lba-controls{display:flex;gap:8px;margin-top:17px;flex-wrap:wrap}.lba-controls .btn{font-size:12px;padding:9px 12px}
+    .lba-info{display:grid;gap:12px}.info-row{background:#fff;border:1px solid var(--line);padding:16px;border-radius:14px}.info-row b{font-size:13px;display:block;margin-bottom:4px}.info-row p{font-size:12px;color:var(--muted);margin:0}.state-pill{display:inline-block;background:#e5f7f3;color:#167a70;padding:4px 8px;border-radius:7px;font:800 12px ui-monospace,monospace;margin-top:8px}
+    .quiz{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);border-radius:20px;padding:24px}
+    .quiz-top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:15px}.quiz-progress{height:6px;border-radius:10px;background:#edf1f6;overflow:hidden;margin-bottom:23px}.quiz-progress span{display:block;height:100%;background:linear-gradient(90deg,#3194bd,#43b9a8);width:0;transition:.3s}
+    .question{font-size:17px;font-weight:800;margin:0 0 15px}.option{display:flex;gap:10px;align-items:flex-start;border:1px solid var(--line);border-radius:11px;padding:12px;margin:8px 0;cursor:pointer;font-size:13px;transition:.15s}.option:hover{border-color:#9ac6df;background:#f8fcff}.option input{accent-color:#2878bd;margin-top:3px}.option.selected{border-color:#2878bd;background:#f2f9fe}.feedback{padding:12px 14px;border-radius:11px;font-size:13px;margin-top:14px;display:none}.feedback.show{display:block}.feedback.good{background:var(--green-bg);color:#166344}.feedback.bad{background:var(--red-bg);color:#9b3842}.quiz-actions{display:flex;justify-content:space-between;gap:10px;margin-top:20px;flex-wrap:wrap}.score{font-size:22px;font-weight:900;color:#167a70}
+    footer{margin-top:78px;background:#101d32;color:#c0cede;padding:30px 24px}.footer-inner{max-width:1160px;margin:auto;display:flex;justify-content:space-between;gap:18px;align-items:center;flex-wrap:wrap}.footer-inner strong{color:white}.footer-inner small{font-size:11px;color:#91a6bf}
+    .muted{color:var(--muted)}.hidden{display:none!important}
+    @media(max-width:850px){.hero-inner{grid-template-columns:1fr;gap:30px;padding-top:58px}.hero-visual{max-width:600px}.grammar-wrap,.lba-layout{grid-template-columns:1fr}.grammar-tabs{display:grid;grid-template-columns:1fr 1fr}.grid-3{grid-template-columns:1fr 1fr}.hierarchy{grid-template-columns:1fr 1fr}}
+    @media(max-width:640px){.navwrap{min-height:78px;padding:8px 14px;gap:9px}.brand{gap:7px;font-size:13px}.brandmark{width:31px;height:31px;border-radius:9px}.brand small{font-size:8px;letter-spacing:.8px}.student-id{flex:1;padding-left:2px;margin:0;gap:3px;text-align:left}.student-id strong{font-size:12px;line-height:1.2}.student-id span{font-size:12px}.menu-btn{display:block;flex-shrink:0;padding:7px 10px}.navlinks{display:none;position:absolute;top:77px;left:0;right:0;padding:12px 16px 16px;background:#101d32;flex-direction:column;align-items:stretch;border-top:1px solid rgba(255,255,255,.08)}.navlinks.open{display:flex}.navlinks a{padding:11px}.hero-inner{padding:48px 18px 60px}.hero h1{font-size:39px}.hero p{font-size:14px}.hero-visual{padding:15px}.stats{grid-template-columns:1fr;margin-top:-18px;gap:9px}.stat{padding:12px 15px}.stat-icon{width:35px;height:35px}main{padding-left:17px;padding-right:17px}section{padding-top:57px}.grid-3,.hierarchy{grid-template-columns:1fr}.grammar-tabs{grid-template-columns:1fr}.sim-body{padding:16px}.sim-head{padding:16px}.production-list{grid-template-columns:1fr}.rule-row{grid-template-columns:1fr 44px 44px 82px;padding:9px 8px;font-size:11px}.rule-row em{font-size:10px}.quiz{padding:17px}.tape-card{padding:16px}.cell{height:49px;font-size:18px}.tape{grid-template-columns:18px repeat(4,minmax(34px,1fr)) 18px;gap:4px}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="navwrap">
+      <a class="brand" href="#home" aria-label="CSG Lab beranda"><span class="brandmark">Σ</span><span>CSG LAB<small>MEDIA PEMBELAJARAN · TBO</small></span></a>
+      <div class="student-id" aria-label="Identitas mahasiswa">
+        <strong>Muhammad Nashwan Indrabayu</strong>
+        <span>D121251072</span>
+      </div>
+      <button class="menu-btn" id="menuBtn" aria-label="Buka navigasi">☰</button>
+      <nav class="navlinks" id="navlinks">
+        <a href="#dasar">Pengertian</a><a href="#perbandingan">Perbandingan</a><a href="#production">Production Rules</a><a href="#lba">LBA</a><a href="#quiz">Kuis</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="hero" id="home">
+    <div class="hero-inner">
+      <div>
+        <div class="eyebrow">MEDIA PEMBELAJARAN · TEORI BAHASA & AUTOMATA</div>
+        <h1>Mengenal <span style="color:#72d7cc">Context-Sensitive Grammar</span>.</h1>
+        <p>Pelajari bagaimana sebuah simbol dapat berubah berdasarkan konteks di sekitarnya, bagaimana Production Rules bekerja, dan bagaimana Linear Bounded Automaton mengenali bahasanya.</p>
+        <div class="hero-actions"><a class="btn btn-primary" href="#dasar">Mulai Belajar ↓</a><a class="btn btn-ghost" href="#production">Coba Simulasi Interaktif ↗</a></div>
+        <div class="hero-note">TYPE 1 · CHOMSKY HIERARCHY · LINEAR BOUNDED AUTOMATON</div>
+      </div>
+      <div class="hero-visual">
+        <div class="visual-top"><span>Contoh perubahan simbol berdasarkan konteks</span><span class="dots"><i></i><i></i><i></i></span></div>
+        <div class="rule-display">
+          <div class="small">Production Rule</div>
+          <div class="formula"><span class="context">a</span><span class="changed">A</span><span class="context">b</span> → <span class="context">a</span><span class="result">c</span><span class="context">b</span></div>
+          <div class="rule-caption">A berubah menjadi c, sedangkan konteks a dan b tetap.</div>
+        </div>
+        <div class="mini-steps"><div class="mini-step"><b>01</b>Kenali konteks</div><div class="mini-step"><b>02</b>Ubah simbol</div><div class="mini-step"><b>03</b>Pertahankan panjang</div></div>
+      </div>
+    </div>
+  </div>
+
+  <main>
+    <div class="stats">
+      <div class="stat"><div class="stat-icon">01</div><div><b>Type 1 Grammar</b><span>Bagian dari Chomsky Hierarchy</span></div></div>
+      <div class="stat"><div class="stat-icon">↔</div><div><b>Production Rules</b><span>Aturan perubahan simbol</span></div></div>
+      <div class="stat"><div class="stat-icon">▤</div><div><b>LBA</b><span>Automata yang setara</span></div></div>
+    </div>
+
+    <section id="dasar">
+      <div class="section-head"><div class="section-kicker">01 · DASAR KONSEP</div><h2>Apa itu Context-Sensitive Grammar?</h2><p>Context-Sensitive Grammar (CSG) atau Type 1 Grammar adalah grammar yang memungkinkan suatu simbol berubah berdasarkan konteks atau simbol yang berada di sekitarnya.</p></div>
+      <div class="grid-3">
+        <article class="card"><div class="iconbox">A</div><h3>Simbol yang diubah</h3><p>Misalnya simbol <b>A</b>. Simbol inilah yang akan diganti oleh aturan produksi.</p></article>
+        <article class="card"><div class="iconbox">α β</div><h3>Konteks sekitar</h3><p>Konteks adalah simbol atau rangkaian simbol yang berada sebelum dan sesudah A.</p></article>
+        <article class="card"><div class="iconbox">γ</div><h3>Simbol pengganti</h3><p>Simbol atau rangkaian simbol baru yang menggantikan A, sementara konteksnya dipertahankan.</p></article>
+      </div>
+      <div class="callout"><strong>Aturan penting Type 1:</strong> panjang string hasil produksi tidak boleh lebih pendek daripada panjang string sebelumnya. Panjangnya boleh tetap atau bertambah.</div>
+    </section>
+
+    <section id="perbandingan">
+      <div class="section-head"><div class="section-kicker">02 · PERBANDINGAN GRAMMAR</div><h2>Apa bedanya Regular, Context-Free, dan Context-Sensitive?</h2><p>Ketiganya memiliki batasan aturan produksi yang berbeda. Perhatikan seberapa besar konteks diperhatikan ketika simbol diganti.</p></div>
+      <div class="hierarchy">
+        <div class="type-card type-3"><div class="type">TYPE 3</div><h3>Regular Grammar</h3><p>Aturan produksi linear dan paling sederhana di antara ketiganya.</p><span class="machine">Finite Automaton · DFA/NFA</span></div>
+        <div class="type-card type-2"><div class="type">TYPE 2</div><h3>Context-Free Grammar</h3><p>Sisi kiri aturan produksi hanya satu Non-Terminal. Penggantian tidak bergantung pada konteks.</p><span class="machine">Pushdown Automaton · PDA</span></div>
+        <div class="type-card type-1"><div class="type">TYPE 1 · TOPIK UTAMA</div><h3>Context-Sensitive</h3><p>Perubahan simbol memperhatikan konteks dan panjang string tidak boleh berkurang.</p><span class="machine">Linear Bounded Automaton · LBA</span></div>
+      </div>
+      <div class="comparison">
+        <table>
+          <thead><tr><th>Jenis Grammar</th><th>Ciri aturan produksi</th><th>Automata setara</th></tr></thead>
+          <tbody>
+            <tr><td>Regular (Type 3)</td><td>Berbentuk linear sederhana, misalnya A → aB atau A → a.</td><td>Finite Automaton (DFA/NFA)</td></tr>
+            <tr><td>Context-Free (Type 2)</td><td>Sisi kiri hanya satu Non-Terminal, misalnya S → aSb.</td><td>Pushdown Automaton (PDA)</td></tr>
+            <tr><td>Context-Sensitive (Type 1)</td><td>Memperhatikan konteks; panjang string tidak boleh berkurang.</td><td>Linear Bounded Automaton (LBA)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="callout"><strong>Cara mengingat:</strong> Regular = aturan linear sederhana · Context-Free = tidak bergantung konteks · Context-Sensitive = bergantung konteks.</div>
+    </section>
+
+    <section id="production">
+      <div class="section-head"><div class="section-kicker">03 · MEKANISME</div><h2>Bagaimana Production Rules bekerja?</h2><p>Production Rules adalah aturan yang digunakan untuk mengubah simbol. Pilih salah satu contoh di bawah, lalu jalankan derivation untuk melihat perubahan dari Start Symbol sampai menjadi string terminal.</p></div>
+      <div class="grammar-wrap">
+        <div class="grammar-tabs" role="tablist" aria-label="Pilih contoh grammar">
+          <button class="grammar-tab active" data-example="csg" role="tab" aria-selected="true"><span class="tab-mark">✓</span><span><strong>Contoh 1 · CSG</strong><small>Aturan memenuhi ketentuan Type 1</small></span></button>
+          <button class="grammar-tab" data-example="non" role="tab" aria-selected="false"><span class="tab-mark">×</span><span><strong>Contoh 2 · Bukan CSG</strong><small>Ada aturan yang memperpendek string</small></span></button>
+          <div class="card" style="padding:17px"><h3 style="margin-top:0">Bentuk umum</h3><div style="font:700 19px ui-monospace,monospace;text-align:center;background:#f3f7fb;padding:12px;border-radius:10px">αAβ → αγβ</div><p style="margin-top:11px"><b>A</b> = simbol yang diubah<br><b>α</b> = konteks sebelum A<br><b>β</b> = konteks setelah A<br><b>γ</b> = simbol pengganti A</p></div>
+        </div>
+        <div class="simulator" aria-live="polite">
+          <div class="sim-head"><h3 id="simTitle">Contoh 1: Context-Sensitive Grammar</h3><span class="status" id="simStatus">MEMENUHI TYPE 1</span></div>
+          <div class="sim-body">
+            <p class="problem-desc" id="simDescription">Gunakan dua aturan produksi untuk mengubah Start Symbol S menjadi string terminal acbc.</p>
+            <div class="grammar-meta" id="grammarMeta"></div>
+            <b style="font-size:12px">Production Rules</b>
+            <div class="production-list" id="productionList"></div>
+            <div class="derive-panel">
+              <div class="derive-top"><span>Proses derivation</span><span id="stepLabel">Langkah 0 dari 2</span></div>
+              <div class="derive-string" id="deriveString">S</div>
+              <div class="derive-explain" id="deriveExplain">Mulai dari Start Symbol S. Tekan “Langkah berikutnya” untuk menerapkan aturan pertama.</div>
+              <div class="step-dots" id="stepDots"><span class="active"></span><span></span><span></span></div>
+            </div>
+            <div class="sim-controls"><button class="btn btn-dark" id="nextStep">Langkah berikutnya →</button><button class="btn btn-light" id="prevStep">← Sebelumnya</button><button class="btn btn-outline" id="resetStep">Ulangi</button></div>
+            <div class="rule-check"><div class="rule-check-title">Pemeriksaan panjang setiap Production Rule</div><div id="ruleRows"></div></div>
+            <div id="simConclusion" class="callout" style="margin-top:15px">Hasil akhir akan muncul setelah seluruh langkah derivation selesai.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="lba">
+      <div class="section-head"><div class="section-kicker">04 · MODEL AUTOMATA</div><h2>Mengenal Linear Bounded Automaton (LBA)</h2><p>Linear Bounded Automaton adalah model komputasi yang setara dengan Context-Sensitive Grammar untuk mengenali Context-Sensitive Language.</p></div>
+      <div class="lba-layout">
+        <div class="tape-card">
+          <div class="tape-title"><span>ILUSTRASI TAPE LBA</span><span id="lbaStep">Posisi head: 1 / 4</span></div>
+          <div class="tape" id="tapeCells">
+            <div class="boundary">▏</div><div class="cell head">a</div><div class="cell">b</div><div class="cell">b</div><div class="cell">a</div><div class="boundary">▕</div>
+          </div>
+          <div class="tape-caption">Batas kiri dan kanan menggambarkan ruang tape yang dibatasi untuk input ini.</div>
+          <div class="lba-controls"><button class="btn btn-primary" id="lbaNext">Gerakkan Head →</button><button class="btn btn-ghost" id="lbaReset">Reset simulasi</button></div>
+        </div>
+        <div class="lba-info">
+          <div class="info-row"><b>1. Tape</b><p>Menyimpan input dan informasi yang sedang diproses oleh mesin.</p></div>
+          <div class="info-row"><b>2. Read/Write Head</b><p>Membaca simbol pada tape, dapat menulis simbol, dan bergerak ke kiri atau kanan.</p></div>
+          <div class="info-row"><b>3. Finite Control</b><p>Mengatur kondisi atau state mesin berdasarkan simbol yang sedang dibaca.</p><span class="state-pill" id="lbaState">STATE: q0</span></div>
+          <div class="info-row"><b>Bagaimana LBA berbeda dari Turing Machine?</b><p>Turing Machine secara teoretis memiliki tape tidak terbatas. LBA membatasi ruang tape secara linear berdasarkan panjang input.</p></div>
+        </div>
+      </div>
+      <div class="callout"><strong>Catatan simulasi:</strong> animasi di sebelah kiri hanya memperlihatkan bagaimana head membaca tape yang memiliki batas. Ini merupakan ilustrasi komponen LBA, bukan transisi lengkap untuk mengenali bahasa tertentu.</div>
+    </section>
+
+    <section id="quiz">
+      <div class="section-head"><div class="section-kicker">05 · UJI PEMAHAMAN</div><h2>Seberapa jauh kamu memahami CSG?</h2><p>Jawab lima pertanyaan singkat untuk memeriksa pemahamanmu. Kamu bisa mengulang kuis kapan saja.</p></div>
+      <div class="quiz">
+        <div class="quiz-top"><b id="quizCounter">Pertanyaan 1 dari 5</b><span class="chip" id="quizScoreLabel">Belum dinilai</span></div>
+        <div class="quiz-progress"><span id="quizProgress"></span></div>
+        <div id="quizContent"></div>
+        <div class="feedback" id="quizFeedback"></div>
+        <div class="quiz-actions"><button class="btn btn-light" id="quizPrev" disabled>← Sebelumnya</button><div style="display:flex;gap:8px"><button class="btn btn-outline" id="quizReset">Ulangi kuis</button><button class="btn btn-primary" id="quizNext">Periksa jawaban</button></div></div>
+      </div>
+    </section>
+  </main>
+
+  <footer><div class="footer-inner"><div><strong>CSG Lab</strong><br><small>Media pembelajaran Teori Bahasa dan Automata</small></div><small>Materi disusun berdasarkan catatan pembelajaran Context-Sensitive Grammar.</small></div></footer>
+
+  <script>
+    // Mobile navigation
+    const menuBtn=document.getElementById('menuBtn');
+    const navlinks=document.getElementById('navlinks');
+    menuBtn.addEventListener('click',()=>navlinks.classList.toggle('open'));
+    navlinks.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>navlinks.classList.remove('open')));
+
+    // Production-rule examples and derivation steps
+    const examples={
+      csg:{
+        title:'Contoh 1: Context-Sensitive Grammar',status:'MEMENUHI TYPE 1',bad:false,
+        description:'Gunakan dua aturan produksi untuk mengubah Start Symbol S menjadi string terminal acbc.',
+        meta:['V = {S, A}','Σ = {a, b, c}','S = Start Symbol','Tujuan = acbc'],
+        rules:[['S → aAbc',1,4],['aAb → acb',3,3]],
+        steps:[
+          {value:'S',explain:'Mulai dari Start Symbol S. Belum ada aturan yang diterapkan.'},
+          {value:'aAbc',explain:'Gunakan Rule 1: S → aAbc. Simbol awal S dikembangkan menjadi aAbc.'},
+          {value:'acbc',explain:'Gunakan Rule 2: aAb → acb. Simbol A berubah menjadi c karena berada di antara konteks a dan b. Simbol c terakhir tetap.'}
+        ],
+        conclusion:'Kesimpulan: Grammar ini memenuhi ketentuan Context-Sensitive. Rule 1 bertambah dari 1 menjadi 4 simbol, sedangkan Rule 2 tetap 3 simbol. Tidak ada aturan yang memperpendek string.'
+      },
+      non:{
+        title:'Contoh 2: Bukan Context-Sensitive Grammar',status:'TIDAK MEMENUHI TYPE 1',bad:true,
+        description:'Gunakan dua aturan produksi untuk mengubah Start Symbol S menjadi string terminal a.',
+        meta:['V = {S, A, B}','Σ = {a}','S = Start Symbol','Tujuan = a'],
+        rules:[['S → AB',1,2],['AB → a',2,1]],
+        steps:[
+          {value:'S',explain:'Mulai dari Start Symbol S. Belum ada aturan yang diterapkan.'},
+          {value:'AB',explain:'Gunakan Rule 1: S → AB. Simbol awal S berubah menjadi AB.'},
+          {value:'a',explain:'Gunakan Rule 2: AB → a. Dua simbol (A dan B) berubah menjadi satu simbol a. Panjang string berkurang, sehingga aturan ini melanggar ketentuan Type 1.'}
+        ],
+        conclusion:'Kesimpulan: Grammar ini bukan Context-Sensitive Grammar karena Rule 2 memperpendek string dari 2 simbol menjadi 1 simbol. Catatan: bahasa {a} yang dihasilkan tetap merupakan bahasa regular; yang tidak memenuhi Type 1 adalah aturan grammar ini.'
+      }
+    };
+    let currentExample='csg',currentStep=0;
+    const $=id=>document.getElementById(id);
+    function renderExample(){
+      const ex=examples[currentExample];
+      $('simTitle').textContent=ex.title;$('simStatus').textContent=ex.status;$('simStatus').className='status'+(ex.bad?' bad':'');$('simDescription').textContent=ex.description;
+      $('grammarMeta').innerHTML=ex.meta.map(x=>`<span class="chip">${x}</span>`).join('');
+      $('productionList').innerHTML=ex.rules.map((r,i)=>`<div class="production"><span>${r[0]}</span><small>RULE ${i+1}</small></div>`).join('');
+      $('ruleRows').innerHTML=ex.rules.map((r,i)=>{const ok=r[1]<=r[2];return `<div class="rule-row"><span>${r[0]}</span><em>${r[1]} simbol</em><em>${r[2]} simbol</em><span class="rule-result ${ok?'':'fail'}">${ok?'BOLEH':'MELANGGAR'}</span></div>`}).join('');
+      $('simConclusion').textContent=currentStep===ex.steps.length-1?ex.conclusion:'Selesaikan seluruh langkah derivation untuk melihat kesimpulan pemeriksaan grammar.';
+      const s=ex.steps[currentStep];$('deriveString').textContent=s.value;$('deriveExplain').textContent=s.explain;$('stepLabel').textContent=`Langkah ${currentStep} dari ${ex.steps.length-1}`;
+      $('stepDots').innerHTML=ex.steps.map((_,i)=>`<span class="${i===currentStep?'active':''}"></span>`).join('');
+      $('prevStep').disabled=currentStep===0;$('nextStep').disabled=currentStep===ex.steps.length-1;
+      $('nextStep').style.opacity=currentStep===ex.steps.length-1?'.45':'1';
+      document.querySelectorAll('.grammar-tab').forEach(btn=>{const active=btn.dataset.example===currentExample;btn.classList.toggle('active',active);btn.setAttribute('aria-selected',String(active))});
+    }
+    document.querySelectorAll('.grammar-tab').forEach(btn=>btn.addEventListener('click',()=>{currentExample=btn.dataset.example;currentStep=0;renderExample()}));
+    $('nextStep').addEventListener('click',()=>{currentStep=Math.min(currentStep+1,examples[currentExample].steps.length-1);renderExample()});
+    $('prevStep').addEventListener('click',()=>{currentStep=Math.max(0,currentStep-1);renderExample()});
+    $('resetStep').addEventListener('click',()=>{currentStep=0;renderExample()});
+    renderExample();
+
+    // LBA tape movement illustration (not a full language recognizer)
+    let head=0;const tapeInput=['a','b','b','a'];
+    function renderTape(){
+      const cells=$('tapeCells');cells.innerHTML='<div class="boundary">▏</div>'+tapeInput.map((x,i)=>`<div class="cell ${i===head?'head':''}">${x}</div>`).join('')+'<div class="boundary">▕</div>';
+      $('lbaStep').textContent=`Posisi head: ${head+1} / ${tapeInput.length}`;
+      $('lbaState').textContent=head===tapeInput.length-1?'STATE: q_end':`STATE: q${head}`;
+      $('lbaNext').disabled=head===tapeInput.length-1;
+      $('lbaNext').style.opacity=head===tapeInput.length-1?'.5':'1';
+    }
+    $('lbaNext').addEventListener('click',()=>{head=Math.min(head+1,tapeInput.length-1);renderTape()});
+    $('lbaReset').addEventListener('click',()=>{head=0;renderTape()});renderTape();
+
+    // Interactive quiz
+    const quiz=[
+      {q:'Apa yang dimaksud Context-Sensitive Grammar?',opts:['Grammar yang perubahannya memperhatikan konteks di sekitar simbol.','Grammar yang hanya memakai satu terminal.','Grammar yang selalu memperpendek string.'],a:0,why:'CSG memperhatikan konteks sebelum dan/atau sesudah simbol yang ingin diubah.'},
+      {q:'Pada aturan aAb → acb, simbol mana yang berubah?',opts:['a','A','b'],a:1,why:'A adalah simbol yang diganti menjadi c. Konteks a dan b tetap dipertahankan.'},
+      {q:'Apakah aturan AB → A memenuhi ketentuan Type 1?',opts:['Ya, karena simbol A tetap ada.','Tidak, karena panjang string berkurang dari 2 menjadi 1.','Ya, karena sisi kiri memiliki dua simbol.'],a:1,why:'Aturan Type 1 tidak boleh memperpendek string. AB → A mengurangi panjang dari dua menjadi satu.'},
+      {q:'Automata yang setara dengan Context-Sensitive Grammar adalah ...',opts:['Finite Automaton','Pushdown Automaton','Linear Bounded Automaton'],a:2,why:'Type 1 / Context-Sensitive Grammar setara dengan Linear Bounded Automaton (LBA).'},
+      {q:'Apa perbedaan utama LBA dengan Turing Machine biasa?',opts:['LBA tidak mempunyai tape.','LBA memiliki ruang tape yang dibatasi secara linear oleh panjang input.','LBA tidak dapat membaca simbol.'],a:1,why:'LBA membatasi ruang tape berdasarkan panjang input, sementara Turing Machine biasa secara teoretis memiliki tape tidak terbatas.'}
+    ];
+    let qIndex=0,answers=Array(quiz.length).fill(null),checked=Array(quiz.length).fill(false);
+    function renderQuiz(){
+      const q=quiz[qIndex];$('quizCounter').textContent=`Pertanyaan ${qIndex+1} dari ${quiz.length}`;$('quizProgress').style.width=`${((qIndex+1)/quiz.length)*100}%`;
+      $('quizContent').innerHTML=`<p class="question">${qIndex+1}. ${q.q}</p>`+q.opts.map((op,i)=>`<label class="option ${answers[qIndex]===i?'selected':''}"><input type="radio" name="quizOption" value="${i}" ${answers[qIndex]===i?'checked':''} ${checked[qIndex]?'disabled':''}><span>${op}</span></label>`).join('');
+      $('quizContent').querySelectorAll('input').forEach(inp=>inp.addEventListener('change',e=>{answers[qIndex]=Number(e.target.value);renderQuiz()}));
+      const fb=$('quizFeedback');if(checked[qIndex]){const right=answers[qIndex]===q.a;fb.className='feedback show '+(right?'good':'bad');fb.textContent=(right?'Benar! ':'Belum tepat. ')+q.why;$('quizNext').textContent=qIndex===quiz.length-1?'Lihat hasil akhir':'Pertanyaan berikutnya →'}else{fb.className='feedback';fb.textContent='';$('quizNext').textContent='Periksa jawaban'}
+      $('quizPrev').disabled=qIndex===0;$('quizScoreLabel').textContent=checked.every(Boolean)?`Skor: ${answers.filter((a,i)=>a===quiz[i].a).length}/${quiz.length}`:'Belum dinilai';
+    }
+    $('quizNext').addEventListener('click',()=>{
+      if(!checked[qIndex]){if(answers[qIndex]===null){$('quizFeedback').className='feedback show bad';$('quizFeedback').textContent='Pilih salah satu jawaban terlebih dahulu.';return}checked[qIndex]=true;renderQuiz();return}
+      if(qIndex<quiz.length-1){qIndex++;renderQuiz()}else{const score=answers.filter((a,i)=>a===quiz[i].a).length;$('quizContent').innerHTML=`<div style="text-align:center;padding:20px 5px"><div class="score">${score} / ${quiz.length}</div><h3 style="margin:6px 0">Kuis selesai!</h3><p class="muted" style="font-size:13px">${score===quiz.length?'Sempurna! Kamu sudah memahami konsep utamanya.':score>=3?'Bagus! Pelajari kembali bagian yang belum tepat.':'Ulangi materi dan coba lagi.'}</p></div>`;$('quizFeedback').className='feedback';$('quizNext').textContent='Kuis selesai';$('quizNext').disabled=true;$('quizPrev').disabled=true;$('quizScoreLabel').textContent=`Skor: ${score}/${quiz.length}`;}
+    });
+    $('quizPrev').addEventListener('click',()=>{if(qIndex>0){qIndex--;renderQuiz()}});
+    $('quizReset').addEventListener('click',()=>{qIndex=0;answers=Array(quiz.length).fill(null);checked=Array(quiz.length).fill(false);$('quizNext').disabled=false;renderQuiz()});
+    renderQuiz();
+  </script>
+</body>
+</html>
